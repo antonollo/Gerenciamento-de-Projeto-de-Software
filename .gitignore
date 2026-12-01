@@ -1,0 +1,32 @@
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Ambiente e segredos
+.env
+.env.local
+.env.*.local
+
+# Banco de dados SQLite local
+*.db
+*.db-wal
+*.db-shm
+backend/data/
+
+# Frontend / Node
+node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Editores / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
