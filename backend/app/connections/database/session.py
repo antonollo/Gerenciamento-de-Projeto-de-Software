@@ -104,6 +104,9 @@ def get_session_factory() -> sessionmaker[Session]:
 
 def init_db(engine: Engine | None = None) -> None:
     """Cria todas as tabelas registradas em `Base.metadata`."""
+    # Importa modelos para garantir registro das tabelas em Base.metadata
+    import app.models  # noqa: F401
+
     target_engine = engine or get_engine()
     Base.metadata.create_all(bind=target_engine)
 
