@@ -26,22 +26,22 @@ A especificação completa e tipada para geração/alinhamento com o frontend es
 
 ## 3. Resumo de Endpoints
 
-| Método | Rota | Tag | Acesso | Sucesso | Erros Documentados | Finalidade |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/api/v1/health` | `health` | Público | `200` | — | Verificação leve de disponibilidade da API. |
-| `POST` | `/api/v1/auth/register` | `auth` | Público | `201` | `409`, `422` | Auto-cadastro discente (`@alunos.utfpr.edu.br`), fixando `role="student"`. |
-| `POST` | `/api/v1/auth/login` | `auth` | Público | `200` | `401`, `422` | Autenticação institucional; retorna `{ access_token, token_type, user }`. |
-| `GET` | `/api/v1/auth/me` | `auth` | Autenticado | `200` | `401` | Retorna `{ id, email, role, created_at }` do titular do token. |
-| `POST` | `/api/v1/sessions` | `sessions` | `professor` | `201` | `401`, `403`, `422`, `503` | Cria sessão ativa com `title` (3–150 caracteres) e `join_code` único de 6 caracteres. |
-| `GET` | `/api/v1/sessions` | `sessions` | `professor` | `200` | `401`, `403` | Lista apenas as sessões criadas pelo professor autenticado (mais recente primeiro). |
-| `GET` | `/api/v1/sessions/join/{join_code}` | `sessions` | Autenticado | `200` | `401`, `404`, `410`, `422` | Normaliza o código curto e retorna `{ id, title, join_code, is_active }` da sessão ativa. |
-| `PATCH` | `/api/v1/sessions/{session_id}/close` | `sessions` | `professor` (criador) | `200` | `401`, `403`, `404`, `422` | Encerra a sessão (`is_active=false`, preenchendo `closed_at`) de forma idempotente. |
+| Método  | Rota                                  | Tag        | Acesso                | Sucesso | Erros Documentados         | Finalidade                                                                                |
+| :------ | :------------------------------------ | :--------- | :-------------------- | :------ | :------------------------- | :---------------------------------------------------------------------------------------- |
+| `GET`   | `/api/v1/health`                      | `health`   | Público               | `200`   | —                          | Verificação leve de disponibilidade da API.                                               |
+| `POST`  | `/api/v1/auth/register`               | `auth`     | Público               | `201`   | `409`, `422`               | Auto-cadastro discente (`@alunos.utfpr.edu.br`), fixando `role="student"`.                |
+| `POST`  | `/api/v1/auth/login`                  | `auth`     | Público               | `200`   | `401`, `422`               | Autenticação institucional; retorna `{ access_token, token_type, user }`.                 |
+| `GET`   | `/api/v1/auth/me`                     | `auth`     | Autenticado           | `200`   | `401`                      | Retorna `{ id, email, role, created_at }` do titular do token.                            |
+| `POST`  | `/api/v1/sessions`                    | `sessions` | `professor`           | `201`   | `401`, `403`, `422`, `503` | Cria sessão ativa com `title` (3–150 caracteres) e `join_code` único de 6 caracteres.     |
+| `GET`   | `/api/v1/sessions`                    | `sessions` | `professor`           | `200`   | `401`, `403`               | Lista apenas as sessões criadas pelo professor autenticado (mais recente primeiro).       |
+| `GET`   | `/api/v1/sessions/join/{join_code}`   | `sessions` | Autenticado           | `200`   | `401`, `404`, `410`, `422` | Normaliza o código curto e retorna `{ id, title, join_code, is_active }` da sessão ativa. |
+| `PATCH` | `/api/v1/sessions/{session_id}/close` | `sessions` | `professor` (criador) | `200`   | `401`, `403`, `404`, `422` | Encerra a sessão (`is_active=false`, preenchendo `closed_at`) de forma idempotente.       |
 
 ---
 
 ## 4. Schemas Principais
 
-- **`UserResponse`**: `{ id: number, email: string, role: "student" | "professor", created_at: string }` *(nunca inclui `password_hash`)*.
+- **`UserResponse`**: `{ id: number, email: string, role: "student" | "professor", created_at: string }` _(nunca inclui `password_hash`)_.
 - **`TokenResponse`**: `{ access_token: string, token_type: "bearer", user: UserResponse }`.
 - **`SessionResponse`**: `{ id: number, title: string, join_code: string, is_active: boolean, professor_id: number, created_at: string, closed_at: string | null }`.
 - **`SessionJoinResponse`**: `{ id: number, title: string, join_code: string, is_active: boolean }`.

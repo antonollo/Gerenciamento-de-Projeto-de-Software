@@ -9,6 +9,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.connections.database.base import Base
 
 if TYPE_CHECKING:
+    from app.models.question import Question
     from app.models.user import User
 
 
@@ -44,3 +45,7 @@ class ClassroomSession(Base):
     )
 
     professor: Mapped["User"] = relationship(back_populates="sessions")
+    questions: Mapped[list["Question"]] = relationship(
+        back_populates="session",
+        cascade="all, delete-orphan",
+    )
