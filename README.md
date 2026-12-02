@@ -1,23 +1,24 @@
-# Solução TIC para Engajamento de Alunos em Disciplinas da UTFPR:
+# Solução TIC para Participação e Engajamento em Sala de Aula
 
-Repositório para o desenvolvimento de Solução TIC para Engajamento de Alunos em Disciplinas da UTFPR.
+Projeto da disciplina de Gerenciamento de Projeto de Software da UTFPR. A proposta é oferecer um canal web complementar à participação oral em sala, no qual estudantes possam enviar dúvidas de forma anônima, apoiar dúvidas de colegas e acompanhar seu estado.
 
-## Premissas do Repositório
+A API em FastAPI já oferece autenticação local com validação de domínio e permite criar, listar, acessar por código e encerrar sessões de aula, com persistência em SQLite. A interface web e o fluxo de dúvidas, votos e estados estão previstos.
 
-1. **Monorepo:** `backend/`, `frontend/` e `docs/` versionados juntos no mesmo repositório;
-2. **Backend:** Padrão voltado para **Python + FastAPI + uv**, contemplando esquema de segurança, conexões (banco de dados e integrações externas), serviços de LLMs e testes automatizados;
-3. **Frontend:** Padrão voltado para **React + React-Router + TypeScript + TailwindCSS + shadcn/ui**, contemplando esquemas de conexão com o backend e espaço preparado para testes automatizados;
-4. **Documentação (`docs/`):** Centralização dos artefatos de Gestão (inspiração PMBOK), Especificações (SDD) e Contratos.
+## Equipe
 
-## Pilares do Projeto
+- [Felipe de Almeida Bueno](https://github.com/fwlipebueno) — Scrum Master
+- [Lucas de Lima Quaglia](https://github.com/lucasgja10) — Product Owner
+- [Antonio Gabriel Nunes Martins](https://github.com/antonollo) — desenvolvimento
+- [João Vitor Angelim Nogueira](https://github.com/VitorAngN) — desenvolvimento
 
-| Diretório   | Papel no Monorepo                                                                             | Documentação                               |
-| :---------- | :-------------------------------------------------------------------------------------------- | :----------------------------------------- |
-| `backend/`  | API, regras de negócio, segurança e conexões (FastAPI + uv)                                   | [backend/README.md](./backend/README.md)   |
-| `frontend/` | Interface web, rotas, componentes e comunicação com a API (React + TS + Tailwind + shadcn/ui) | [frontend/README.md](./frontend/README.md) |
-| `docs/`     | Artefatos centralizados de gestão, especificações (SDD) e contratos                           | [docs/README.md](./docs/README.md)         |
+## Execução local
 
-## Convenção de Documentação da Estrutura
+Com Python 3.12 ou superior e `uv`, defina `JWT_SECRET_KEY` em `backend/.env` com um valor aleatório de pelo menos 32 caracteres. A partir de `backend/`, execute:
 
-- **Diretórios principais:** Possuem um `README.md` descrevendo finalidade, conteúdo armazenado, responsabilidades e mapa de subdiretórios.
-- **Subdiretórios:** Não possuem documentação própria; contêm exclusivamente um arquivo `.gitkeep` para preservação da estrutura no Git até que recebam arquivos reais do projeto.
+```sh
+uv run uvicorn app.main:app
+```
+
+A documentação interativa da API fica em [`/docs`](http://127.0.0.1:8000/docs). No mesmo diretório, rode `uv run pytest` para executar os testes.
+
+[Backend](./backend/README.md) · [Frontend](./frontend/README.md) · [Documentação do projeto](./docs/README.md)
