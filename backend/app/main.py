@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes.auth import router as auth_router
 from app.api.routes.health import router as health_router
+from app.api.routes.questions import router as questions_router
 from app.api.routes.sessions import router as sessions_router
 from app.connections.database.session import dispose_engine, init_db
 from app.core.config.settings import Settings, get_settings
@@ -27,6 +28,26 @@ async def _lifespan(_app: FastAPI) -> AsyncIterator[None]:
         dispose_engine()
 
 
+OPENAPI_TAGS = [
+    {
+        "name": "health",
+        "description": "Verificação leve de disponibilidade operacional da API.",
+    },
+    {
+        "name": "auth",
+        "description": "Auto-cadastro discente (@alunos.utfpr.edu.br), login institucional e restauração de identidade via JWT.",
+    },
+    {
+        "name": "sessions",
+        "description": "Criação, listagem, ingresso por código curto (join_code) e encerramento de sessões de aula.",
+    },
+    {
+        "name": "questions",
+        "description": "Envio anônimo de dúvidas, listagem priorizada, apoio único (voto) e gestão de estados em sessões de aula.",
+    },
+]
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     """Fábrica principal da aplicação FastAPI."""
     cfg = settings or get_settings()
@@ -38,6 +59,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         description=(
             "API da Solução TIC para Engajamento de Alunos em Disciplinas da UTFPR."
         ),
+        openapi_tags=OPENAPI_TAGS,
         lifespan=_lifespan,
     )
 
@@ -52,6 +74,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(health_router, prefix="/api/v1")
     application.include_router(auth_router, prefix="/api/v1")
     application.include_router(sessions_router, prefix="/api/v1")
+    application.include_router(questions_router, prefix="/api/v1")
 
     return application
 

@@ -27,6 +27,17 @@ router = APIRouter(prefix="/sessions", tags=["sessions"])
     response_model=SessionResponse,
     status_code=status.HTTP_201_CREATED,
     summary="Cria uma nova sessão de aula (somente professor)",
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {
+            "description": "Token Bearer ausente, inválido ou expirado.",
+        },
+        status.HTTP_403_FORBIDDEN: {
+            "description": "Usuário autenticado não possui papel professor.",
+        },
+        status.HTTP_503_SERVICE_UNAVAILABLE: {
+            "description": "Falha temporária ao gerar um join_code único.",
+        },
+    },
 )
 def create_session_endpoint(
     payload: CreateSessionRequest,
@@ -54,6 +65,14 @@ def create_session_endpoint(
     response_model=list[SessionResponse],
     status_code=status.HTTP_200_OK,
     summary="Lista as sessões criadas pelo professor autenticado",
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {
+            "description": "Token Bearer ausente, inválido ou expirado.",
+        },
+        status.HTTP_403_FORBIDDEN: {
+            "description": "Usuário autenticado não possui papel professor.",
+        },
+    },
 )
 def list_sessions_endpoint(
     db: Session = Depends(get_db),
@@ -69,6 +88,17 @@ def list_sessions_endpoint(
     response_model=SessionJoinResponse,
     status_code=status.HTTP_200_OK,
     summary="Valida código curto e permite entrada na sessão ativa",
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {
+            "description": "Token Bearer ausente, inválido ou expirado.",
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "description": "Sessão não encontrada para o join_code informado.",
+        },
+        status.HTTP_410_GONE: {
+            "description": "Sessão encontrada, porém já encerrada pelo professor.",
+        },
+    },
 )
 def join_session_endpoint(
     join_code: str,
@@ -100,6 +130,17 @@ def join_session_endpoint(
     response_model=SessionResponse,
     status_code=status.HTTP_200_OK,
     summary="Encerra uma sessão de aula (somente professor proprietário)",
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {
+            "description": "Token Bearer ausente, inválido ou expirado.",
+        },
+        status.HTTP_403_FORBIDDEN: {
+            "description": "Usuário não possui papel professor ou não é o criador da sessão.",
+        },
+        status.HTTP_404_NOT_FOUND: {
+            "description": "Sessão não encontrada.",
+        },
+    },
 )
 def close_session_endpoint(
     session_id: int,
