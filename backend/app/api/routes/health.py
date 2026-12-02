@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends
 from app.core.config.settings import Settings, get_settings
 from app.schemas.responses.health import HealthResponse
 
-router = APIRouter(tags=["Health"])
+router = APIRouter(tags=["health"])
 
 
 @router.get(

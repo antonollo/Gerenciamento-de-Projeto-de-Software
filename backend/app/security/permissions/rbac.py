@@ -12,7 +12,11 @@ from app.models.user import User, UserRole
 from app.security.auth.local_provider import LocalInstitutionalAuthProvider
 from app.security.auth.provider import AuthProvider, InvalidTokenError
 
-bearer_scheme = HTTPBearer(auto_error=False)
+bearer_scheme = HTTPBearer(
+    auto_error=False,
+    bearerFormat="JWT",
+    description="Token JWT emitido em `POST /api/v1/auth/login`.",
+)
 
 
 def get_auth_provider(

@@ -27,6 +27,22 @@ async def _lifespan(_app: FastAPI) -> AsyncIterator[None]:
         dispose_engine()
 
 
+OPENAPI_TAGS = [
+    {
+        "name": "health",
+        "description": "Verificação leve de disponibilidade operacional da API.",
+    },
+    {
+        "name": "auth",
+        "description": "Auto-cadastro discente (@alunos.utfpr.edu.br), login institucional e restauração de identidade via JWT.",
+    },
+    {
+        "name": "sessions",
+        "description": "Criação, listagem, ingresso por código curto (join_code) e encerramento de sessões de aula.",
+    },
+]
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     """Fábrica principal da aplicação FastAPI."""
     cfg = settings or get_settings()
@@ -38,6 +54,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         description=(
             "API da Solução TIC para Engajamento de Alunos em Disciplinas da UTFPR."
         ),
+        openapi_tags=OPENAPI_TAGS,
         lifespan=_lifespan,
     )
 

@@ -10,8 +10,8 @@
 
 ## 2. Agente QA Backend — Segurança, Controle de Acesso e Exportação de Contrato
 
-- [ ] 2.1 Executar revisão e adicionar testes adversariais em `backend/tests/integration/` validando: acesso sem token (`401`), token adulterado/expirado (`401`), estudante tentando criar/encerrar sessão (`403`), professor tentando encerrar sessão de outro professor (`403`), tentativa de injetar `role=professor` no cadastro e ausência de `password_hash` em todas as respostas; verificar que toda a suíte `uv run pytest` passa sem falhas.
-- [ ] 2.2 Validar os metadados do SwaggerUI (`/docs`) e exportar o contrato validado `app.openapi()` para `docs/contracts/api/openapi.json` acompanhado de resumo curto em `docs/contracts/api/base-acesso-continuidade.md`; verificar que o JSON gerado é válido e lista todos os endpoints de autenticação e sessões.
+- [x] 2.1 Executar revisão e adicionar testes adversariais em `backend/tests/integration/` validando: acesso sem token (`401`), token adulterado/expirado (`401`), estudante tentando criar/encerrar sessão (`403`), professor tentando encerrar sessão de outro professor (`403`), tentativa de injetar `role=professor` no cadastro e ausência de `password_hash` em todas as respostas; verificar que toda a suíte `uv run pytest` passa sem falhas.
+- [x] 2.2 Validar os metadados do SwaggerUI (`/docs`) e exportar o contrato validado `app.openapi()` para `docs/contracts/api/openapi.json` acompanhado de resumo curto em `docs/contracts/api/base-acesso-continuidade.md`; verificar que o JSON gerado é válido e lista todos os endpoints de autenticação e sessões.
 
 ## 3. Agente Frontend — Casca Responsiva, Cliente Axios e Fluxos de Acesso/Sessão
 
