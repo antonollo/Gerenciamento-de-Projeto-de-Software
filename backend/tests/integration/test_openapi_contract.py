@@ -1,4 +1,4 @@
-"""Testes de contrato validando SwaggerUI (`/docs`), metadados OpenAPI e sincronismo com `docs/contracts/api/openapi.json`."""
+"""Testes de contrato validando SwaggerUI (`/docs`), metadados OpenAPI e sincronismo com `docs/contracts/api/`."""
 
 import json
 from pathlib import Path
@@ -7,11 +7,14 @@ from fastapi.testclient import TestClient
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 EXPORTED_OPENAPI_PATH = REPO_ROOT / "docs" / "contracts" / "api" / "openapi.json"
-CONTRACT_SUMMARY_PATH = (
+BASE_CONTRACT_SUMMARY_PATH = (
     REPO_ROOT / "docs" / "contracts" / "api" / "base-acesso-continuidade.md"
 )
+PARTICIPATION_CONTRACT_SUMMARY_PATH = (
+    REPO_ROOT / "docs" / "contracts" / "api" / "modulo-participacao.md"
+)
 
-EXPECTED_ENDPOINTS: dict[str, dict[str, set[str]]] = {
+BASE_ENDPOINTS: dict[str, dict[str, set[str]]] = {
     "/api/v1/health": {
         "get": {"200"},
     },
@@ -36,6 +39,24 @@ EXPECTED_ENDPOINTS: dict[str, dict[str, set[str]]] = {
     },
 }
 
+PARTICIPATION_ENDPOINTS: dict[str, dict[str, set[str]]] = {
+    "/api/v1/sessions/{session_id}/questions": {
+        "post": {"201", "401", "403", "404", "409", "422"},
+        "get": {"200", "401", "404", "422"},
+    },
+    "/api/v1/sessions/{session_id}/questions/{question_id}/vote": {
+        "post": {"200", "401", "403", "404", "409", "422"},
+    },
+    "/api/v1/sessions/{session_id}/questions/{question_id}/status": {
+        "patch": {"200", "401", "403", "404", "422"},
+    },
+}
+
+EXPECTED_ENDPOINTS: dict[str, dict[str, set[str]]] = {
+    **BASE_ENDPOINTS,
+    **PARTICIPATION_ENDPOINTS,
+}
+
 
 def test_swagger_ui_and_openapi_endpoint_are_accessible(
     test_client: TestClient,
@@ -56,12 +77,12 @@ def test_swagger_ui_and_openapi_endpoint_are_accessible(
 def test_openapi_metadata_tags_security_and_documented_responses(
     test_client: TestClient,
 ) -> None:
-    """Valida padronização de tags em minúsculo, esquema Bearer JWT, cobertura de rotas e ausência de password_hash."""
+    """Valida tags em minúsculo, Bearer JWT, cobertura de rotas e integridade dos schemas públicos."""
     spec = test_client.get("/openapi.json").json()
 
-    # Tags globais padronizadas em minúsculo
+    # Tags globais padronizadas em minúsculo (incluindo `questions`)
     defined_tag_names = [tag["name"] for tag in spec.get("tags", [])]
-    assert defined_tag_names == ["health", "auth", "sessions"]
+    assert defined_tag_names == ["health", "auth", "sessions", "questions"]
 
     # Esquema de autenticação Bearer JWT documentado
     bearer_scheme = spec["components"]["securitySchemes"]["HTTPBearer"]
@@ -90,16 +111,39 @@ def test_openapi_metadata_tags_security_and_documented_responses(
             f"Campo sensível exposto no schema {schema_name}"
         )
 
+    # Schemas públicos de participação refletem exatamente a fronteira de anonimato (Risco R2)
+    question_props = set(schemas["QuestionPublicResponse"]["properties"].keys())
+    assert question_props == {
+        "id",
+        "session_id",
+        "content",
+        "status",
+        "votes_count",
+        "has_voted",
+        "created_at",
+    }
 
-def test_exported_openapi_json_and_summary_exist_and_match_live_app(
+    vote_props = set(schemas["VoteToggleResponse"]["properties"].keys())
+    assert vote_props == {"question_id", "votes_count", "has_voted"}
+
+    assert schemas["QuestionStatus"]["enum"] == ["aberta", "visualizada", "resolvida"]
+    assert schemas["QuestionSort"]["enum"] == ["votes", "recent"]
+    assert schemas["CreateQuestionRequest"]["additionalProperties"] is False
+    assert schemas["UpdateQuestionStatusRequest"]["additionalProperties"] is False
+
+
+def test_exported_openapi_json_and_summaries_exist_and_match_live_app(
     test_client: TestClient,
 ) -> None:
-    """Garante que `docs/contracts/api/openapi.json` é válido e está sincronizado com `app.openapi()`."""
+    """Garante que `openapi.json` e os guias de contrato estão válidos e sincronizados com `app.openapi()`."""
     assert EXPORTED_OPENAPI_PATH.is_file(), (
         "Arquivo docs/contracts/api/openapi.json não encontrado."
     )
-    assert CONTRACT_SUMMARY_PATH.is_file(), (
+    assert BASE_CONTRACT_SUMMARY_PATH.is_file(), (
         "Resumo docs/contracts/api/base-acesso-continuidade.md não encontrado."
+    )
+    assert PARTICIPATION_CONTRACT_SUMMARY_PATH.is_file(), (
+        "Guia docs/contracts/api/modulo-participacao.md não encontrado."
     )
 
     exported_spec = json.loads(EXPORTED_OPENAPI_PATH.read_text(encoding="utf-8"))
@@ -107,6 +151,12 @@ def test_exported_openapi_json_and_summary_exist_and_match_live_app(
 
     assert exported_spec == live_spec
 
-    summary_text = CONTRACT_SUMMARY_PATH.read_text(encoding="utf-8")
-    for endpoint_path in EXPECTED_ENDPOINTS:
-        assert endpoint_path in summary_text
+    base_summary_text = BASE_CONTRACT_SUMMARY_PATH.read_text(encoding="utf-8")
+    for endpoint_path in BASE_ENDPOINTS:
+        assert endpoint_path in base_summary_text
+
+    participation_summary_text = PARTICIPATION_CONTRACT_SUMMARY_PATH.read_text(
+        encoding="utf-8"
+    )
+    for endpoint_path in PARTICIPATION_ENDPOINTS:
+        assert endpoint_path in participation_summary_text

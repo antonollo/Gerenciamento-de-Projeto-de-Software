@@ -94,6 +94,10 @@ def _collect_all_keys(obj: Any) -> set[str]:
         ("GET", "/api/v1/sessions", None),
         ("GET", "/api/v1/sessions/join/ABC234", None),
         ("PATCH", "/api/v1/sessions/1/close", None),
+        ("POST", "/api/v1/sessions/1/questions", {"content": "Dúvida sem token válido"}),
+        ("GET", "/api/v1/sessions/1/questions", None),
+        ("POST", "/api/v1/sessions/1/questions/1/vote", None),
+        ("PATCH", "/api/v1/sessions/1/questions/1/status", {"status": "visualizada"}),
     ],
 )
 def test_protected_endpoints_reject_missing_or_malformed_auth_headers_with_401(
@@ -132,6 +136,10 @@ def test_protected_endpoints_reject_missing_or_malformed_auth_headers_with_401(
         ("GET", "/api/v1/sessions", None),
         ("GET", "/api/v1/sessions/join/ABC234", None),
         ("PATCH", "/api/v1/sessions/1/close", None),
+        ("POST", "/api/v1/sessions/1/questions", {"content": "Dúvida com token inválido"}),
+        ("GET", "/api/v1/sessions/1/questions", None),
+        ("POST", "/api/v1/sessions/1/questions/1/vote", None),
+        ("PATCH", "/api/v1/sessions/1/questions/1/status", {"status": "visualizada"}),
     ],
 )
 def test_protected_endpoints_reject_expired_tampered_wrong_secret_alg_none_and_ghost_tokens(

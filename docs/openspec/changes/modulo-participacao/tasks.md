@@ -10,8 +10,8 @@
 
 ## 2. Agente QA Backend — Segurança, Controle do Anonimato (R2) e Contrato
 
-- [ ] 2.1 Adicionar e executar suíte adversarial de privacidade e segurança em `backend/tests/integration/` inspecionando recursivamente todas as chaves JSON de criação, listagem, voto e alteração de estado (tanto logado como estudante quanto como professor) para garantir ausência absoluta de `author_id`, `user_id`, `email`, nome ou lista de votantes, além de testar votos concorrentes e isolamento entre sessões; verificar que `uv run pytest` passa 100%.
-- [ ] 2.2 Validar os novos endpoints no SwaggerUI (`/docs`) e atualizar o contrato exportado em `docs/contracts/api/openapi.json` e o guia curto em `docs/contracts/api/modulo-participacao.md`; verificar que o JSON é válido e reflete exatamente os schemas públicos de dúvidas, votos e estados.
+- [x] 2.1 Adicionar e executar suíte adversarial de privacidade e segurança em `backend/tests/integration/` inspecionando recursivamente todas as chaves JSON de criação, listagem, voto e alteração de estado (tanto logado como estudante quanto como professor) para garantir ausência absoluta de `author_id`, `user_id`, `email`, nome ou lista de votantes, além de testar votos concorrentes e isolamento entre sessões; verificar que `uv run pytest` passa 100%.
+- [x] 2.2 Validar os novos endpoints no SwaggerUI (`/docs`) e atualizar o contrato exportado em `docs/contracts/api/openapi.json` e o guia curto em `docs/contracts/api/modulo-participacao.md`; verificar que o JSON é válido e reflete exatamente os schemas públicos de dúvidas, votos e estados.
 
 ## 3. Agente Frontend — Tela de Participação, Painel do Professor e Polling via Axios
 
