@@ -25,6 +25,14 @@ router = APIRouter(prefix="/auth", tags=["auth"])
     response_model=UserResponse,
     status_code=status.HTTP_201_CREATED,
     summary="Auto-cadastro institucional de estudante",
+    responses={
+        status.HTTP_409_CONFLICT: {
+            "description": "E-mail institucional já cadastrado.",
+        },
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {
+            "description": "Payload inválido, domínio fora de @alunos.utfpr.edu.br ou campo extra proibido.",
+        },
+    },
 )
 def register_student_endpoint(
     payload: RegisterRequest,
@@ -58,6 +66,11 @@ def register_student_endpoint(
     response_model=TokenResponse,
     status_code=status.HTTP_200_OK,
     summary="Login institucional (estudante ou professor)",
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {
+            "description": "Credenciais inválidas (mensagem genérica sem enumeração de conta).",
+        },
+    },
 )
 def login_endpoint(
     payload: LoginRequest,
@@ -90,6 +103,11 @@ def login_endpoint(
     response_model=UserResponse,
     status_code=status.HTTP_200_OK,
     summary="Dados do usuário autenticado",
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {
+            "description": "Token Bearer ausente, inválido ou expirado.",
+        },
+    },
 )
 def me_endpoint(
     current_user: User = Depends(get_current_user),
