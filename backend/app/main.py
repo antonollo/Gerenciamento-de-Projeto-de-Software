@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes.auth import router as auth_router
 from app.api.routes.health import router as health_router
+from app.api.routes.questions import router as questions_router
 from app.api.routes.sessions import router as sessions_router
 from app.connections.database.session import dispose_engine, init_db
 from app.core.config.settings import Settings, get_settings
@@ -40,6 +41,10 @@ OPENAPI_TAGS = [
         "name": "sessions",
         "description": "Criação, listagem, ingresso por código curto (join_code) e encerramento de sessões de aula.",
     },
+    {
+        "name": "questions",
+        "description": "Envio anônimo de dúvidas, listagem priorizada, apoio único (voto) e gestão de estados em sessões de aula.",
+    },
 ]
 
 
@@ -69,6 +74,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(health_router, prefix="/api/v1")
     application.include_router(auth_router, prefix="/api/v1")
     application.include_router(sessions_router, prefix="/api/v1")
+    application.include_router(questions_router, prefix="/api/v1")
 
     return application
 
