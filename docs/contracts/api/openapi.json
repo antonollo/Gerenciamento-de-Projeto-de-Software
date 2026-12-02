@@ -345,10 +345,308 @@
           }
         }
       }
+    },
+    "/api/v1/sessions/{session_id}/questions": {
+      "post": {
+        "tags": [
+          "questions"
+        ],
+        "summary": "Envia uma dúvida anônima em uma sessão ativa (somente estudante)",
+        "description": "Cria uma dúvida anônima vinculada à sessão ativa e retorna apenas dados públicos.",
+        "operationId": "create_question_endpoint_api_v1_sessions__session_id__questions_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateQuestionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionPublicResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token Bearer ausente, inválido ou expirado."
+          },
+          "403": {
+            "description": "Usuário autenticado não possui papel estudante."
+          },
+          "404": {
+            "description": "Sessão não encontrada."
+          },
+          "409": {
+            "description": "Sessão já encerrada; não aceita novas dúvidas."
+          },
+          "422": {
+            "description": "Texto vazio, fora dos limites (5–500 caracteres) ou campo extra proibido."
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "questions"
+        ],
+        "summary": "Lista as dúvidas anônimas da sessão ordenadas por apoio ou recência",
+        "description": "Retorna as dúvidas da sessão sem qualquer dado pessoal do autor ou votantes.",
+        "operationId": "list_questions_endpoint_api_v1_sessions__session_id__questions_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/QuestionSort",
+              "description": "Ordenação da lista: `votes` (mais apoiadas primeiro) ou `recent` (mais recentes primeiro).",
+              "default": "votes"
+            },
+            "description": "Ordenação da lista: `votes` (mais apoiadas primeiro) ou `recent` (mais recentes primeiro)."
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/QuestionStatus"
+                },
+                {
+                  "const": "all",
+                  "type": "string"
+                }
+              ],
+              "description": "Filtro opcional por estado: `all`, `aberta`, `visualizada` ou `resolvida`.",
+              "default": "all",
+              "title": "Status"
+            },
+            "description": "Filtro opcional por estado: `all`, `aberta`, `visualizada` ou `resolvida`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/QuestionPublicResponse"
+                  },
+                  "title": "Response List Questions Endpoint Api V1 Sessions  Session Id  Questions Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token Bearer ausente, inválido ou expirado."
+          },
+          "404": {
+            "description": "Sessão não encontrada."
+          },
+          "422": {
+            "description": "Parâmetros de ordenação (`sort`) ou filtro (`status`) inválidos."
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/questions/{question_id}/vote": {
+      "post": {
+        "tags": [
+          "questions"
+        ],
+        "summary": "Alterna (adiciona ou remove) o apoio único do estudante na dúvida",
+        "description": "Registra ou remove o apoio único do estudante sem expor identidade de votantes.",
+        "operationId": "toggle_vote_endpoint_api_v1_sessions__session_id__questions__question_id__vote_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "question_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Question Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoteToggleResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token Bearer ausente, inválido ou expirado."
+          },
+          "403": {
+            "description": "Usuário autenticado não possui papel estudante."
+          },
+          "404": {
+            "description": "Sessão ou dúvida não encontrada na sessão informada."
+          },
+          "409": {
+            "description": "Sessão já encerrada; não aceita novos votos ou remoções."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/questions/{question_id}/status": {
+      "patch": {
+        "tags": [
+          "questions"
+        ],
+        "summary": "Atualiza o estado da dúvida (somente professor criador da sessão)",
+        "description": "Alterna o estado da dúvida entre `aberta`, `visualizada` e `resolvida`.",
+        "operationId": "update_question_status_endpoint_api_v1_sessions__session_id__questions__question_id__status_patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "question_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Question Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateQuestionStatusRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionPublicResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token Bearer ausente, inválido ou expirado."
+          },
+          "403": {
+            "description": "Usuário não possui papel professor ou não é o criador da sessão."
+          },
+          "404": {
+            "description": "Sessão ou dúvida não encontrada na sessão informada."
+          },
+          "422": {
+            "description": "Estado inválido fora de `{aberta, visualizada, resolvida}` ou campo extra proibido."
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "CreateQuestionRequest": {
+        "properties": {
+          "content": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Content"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "content"
+        ],
+        "title": "CreateQuestionRequest",
+        "description": "Payload de criação de dúvida anônima em uma sessão ativa."
+      },
       "CreateSessionRequest": {
         "properties": {
           "title": {
@@ -420,6 +718,69 @@
         ],
         "title": "LoginRequest",
         "description": "Payload de login institucional para estudantes e professores."
+      },
+      "QuestionPublicResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "session_id": {
+            "type": "integer",
+            "title": "Session Id"
+          },
+          "content": {
+            "type": "string",
+            "title": "Content"
+          },
+          "status": {
+            "$ref": "#/components/schemas/QuestionStatus"
+          },
+          "votes_count": {
+            "type": "integer",
+            "title": "Votes Count",
+            "default": 0
+          },
+          "has_voted": {
+            "type": "boolean",
+            "title": "Has Voted",
+            "default": false
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "session_id",
+          "content",
+          "status",
+          "created_at"
+        ],
+        "title": "QuestionPublicResponse",
+        "description": "Representação pública de uma dúvida sem qualquer dado pessoal do autor ou votantes."
+      },
+      "QuestionSort": {
+        "type": "string",
+        "enum": [
+          "votes",
+          "recent"
+        ],
+        "title": "QuestionSort",
+        "description": "Critérios suportados para ordenação da listagem de dúvidas."
+      },
+      "QuestionStatus": {
+        "type": "string",
+        "enum": [
+          "aberta",
+          "visualizada",
+          "resolvida"
+        ],
+        "title": "QuestionStatus",
+        "description": "Estados explícitos do ciclo de vida de uma dúvida durante a aula (US07)."
       },
       "RegisterRequest": {
         "properties": {
@@ -550,6 +911,20 @@
         "title": "TokenResponse",
         "description": "Resposta de login contendo o token Bearer JWT e dados do usuário."
       },
+      "UpdateQuestionStatusRequest": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/QuestionStatus"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "UpdateQuestionStatusRequest",
+        "description": "Payload para alteração do estado da dúvida pelo professor criador."
+      },
       "UserResponse": {
         "properties": {
           "id": {
@@ -627,6 +1002,30 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "VoteToggleResponse": {
+        "properties": {
+          "question_id": {
+            "type": "integer",
+            "title": "Question Id"
+          },
+          "votes_count": {
+            "type": "integer",
+            "title": "Votes Count"
+          },
+          "has_voted": {
+            "type": "boolean",
+            "title": "Has Voted"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question_id",
+          "votes_count",
+          "has_voted"
+        ],
+        "title": "VoteToggleResponse",
+        "description": "Resumo retornado após alternar (adicionar ou remover) o apoio único em uma dúvida."
       }
     },
     "securitySchemes": {
@@ -650,6 +1049,10 @@
     {
       "name": "sessions",
       "description": "Criação, listagem, ingresso por código curto (join_code) e encerramento de sessões de aula."
+    },
+    {
+      "name": "questions",
+      "description": "Envio anônimo de dúvidas, listagem priorizada, apoio único (voto) e gestão de estados em sessões de aula."
     }
   ]
 }
