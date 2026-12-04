@@ -1,5 +1,30 @@
 # Frontend
 
+## Execução local
+
+Requer Node.js 20 ou superior e o backend rodando em `http://127.0.0.1:8000`.
+
+```sh
+npm install
+npm run dev        # servidor de desenvolvimento em http://localhost:5173
+npm test           # testes unitários e de integração (Vitest)
+npm run typecheck  # checagem TypeScript
+npm run build      # build de produção em dist/
+```
+
+Para apontar para outra API, copie `.env.example` para `.env` e ajuste `VITE_API_URL`. O intervalo de atualização automática das dúvidas é definido por `VITE_POLLING_INTERVAL_MS` (padrão: 8000 ms).
+
+### Telas
+
+| Rota | Perfil | Conteúdo |
+| :--- | :--- | :--- |
+| `/entrar` | público | Login institucional |
+| `/cadastro` | público | Cadastro de estudante (`@alunos.utfpr.edu.br`) |
+| `/aluno` | estudante | Entrada na sessão pelo código de 6 caracteres |
+| `/aluno/sessao/:codigo` | estudante | Envio de dúvida anônima, lista por apoios/recência e apoio único |
+| `/professor` | professor | Criação, listagem e encerramento de sessões |
+| `/professor/sessoes/:id` | professor | Código para projetar, dúvidas mais apoiadas, filtro e troca de estado |
+
 ## Finalidade
 Centralizar toda a aplicação de interface do usuário construída com **React + React-Router + TypeScript + TailwindCSS + shadcn/ui**, separando o código-fonte (`src/`), arquivos públicos estáticos (`public/`), testes automatizados (`tests/`) e arquivos de configuração que residem na raiz deste diretório (como `package.json`, `tsconfig.json`, `vite.config.ts`, `components.json` e `.env.example`).
 
